@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Habit Tracker</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,sans-serif;
+}
+
+body{
+    background:#f4f6f9;
+    display:flex;
+    justify-content:center;
+    padding:40px;
+}
+
+.container{
+    background:white;
+    width:450px;
+    padding:25px;
+    border-radius:15px;
+    box-shadow:0 10px 25px rgba(0,0,0,.15);
+}
+
+h1{
+    text-align:center;
+    margin-bottom:20px;
+    color:#333;
+}
+
+.input-area{
+    display:flex;
+    gap:10px;
+    margin-bottom:20px;
+}
+
+input{
+    flex:1;
+    padding:10px;
+    border-radius:8px;
+    border:1px solid #ccc;
+}
+
+button{
+    padding:10px 18px;
+    border:none;
+    background:#4CAF50;
+    color:white;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#43a047;
+}
+
+ul{
+    list-style:none;
+}
+
+li{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    background:#f8f8f8;
+    padding:12px;
+    margin-bottom:10px;
+    border-radius:8px;
+}
+
+.completed{
+    text-decoration:line-through;
+    color:gray;
+}
+
+.actions{
+    display:flex;
+    gap:8px;
+}
+
+.check{
+    background:#2196F3;
+}
+
+.delete{
+    background:#f44336;
+}
+
+.progress{
+    margin-top:20px;
+    text-align:center;
+    font-weight:bold;
+    color:#444;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Habit Tracker</h1>
+
+<div class="input-area">
+<input id="habitInput" placeholder="Enter a habit...">
+<button onclick="addHabit()">Add</button>
+</div>
+
+<ul id="habitList"></ul>
+
+<div class="progress" id="progress">
+0 / 0 completed
+</div>
+
+</div>
+
+<script>
+
+let habits = JSON.parse(localStorage.getItem("habits")) || [];
+
+function saveData(){
+    localStorage.setItem("habits", JSON.stringify(habits));
+}
+
+function addHabit(){
+
+    const input=document.getElementById("habitInput");
+
+    const text=input.value.trim();
+
+    if(text==="") return;
+
+    habits.push({
+        name:text,
+        done:false
+    });
+
+    input.value="";
+
+    saveData();
+
+    render();
+}
+
+function toggleHabit(index){
+    habits[index].done=!habits[index].done;
+    saveData();
+    render();
+}
+
+function deleteHabit(index){
+    habits.splice(index,1);
+    saveData();
+    render();
+}
+
+function render(){
+
+    const list=document.getElementById("habitList");
+
+    list.innerHTML="";
+
+    let completed=0;
+
+    habits.forEach((habit,index)=>{
+
+        if(habit.done) completed++;
+
+        const li=document.createElement("li");
+
+        li.innerHTML=`
+            <span class="${habit.done ? "completed" : ""}">
+                ${habit.name}
+            </span>
+
+            <div class="actions">
+
+                <button class="check"
+                onclick="toggleHabit(${index})">
+                ${habit.done ? "Undo" : "Done"}
+                </button>
+
+                <button class="delete"
+                onclick="deleteHabit(${index})">
+                Delete
+                </button>
+
+            </div>
+        `;
+
+        list.appendChild(li);
+
+    });
+
+    document.getElementById("progress").innerText=
+    `${completed} / ${habits.length} completed`;
+
+}
+
+render();
+
+</script>
+
+</body>
+</html>
